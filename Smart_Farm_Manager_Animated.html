@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<title>Smart Farm Manager Challenge</title>
+<style>
+body{
+margin:0;font-family:Arial,sans-serif;
+background:linear-gradient(#6ec6ff,#c8f0ff);
+overflow-x:hidden}
+body:before{
+content:"";position:fixed;inset:0;
+background:url('https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+opacity:.55;z-index:-1}
+.container{max-width:1200px;margin:20px auto;background:rgba(255,255,255,.9);padding:20px;border-radius:25px;box-shadow:0 0 20px #0003}
+h1{text-align:center;color:#2e7d32;font-size:3em}
+.float{display:inline-block;animation:updown 2s infinite ease-in-out}
+@keyframes updown{50%{transform:translateY(-10px)}}
+button{width:100%;padding:15px;margin:8px 0;border-radius:15px;border:2px solid #6ab04c;background:#fff;font-size:18px;cursor:pointer;transition:.3s}
+button:hover{transform:scale(1.03);background:#dff9d8}
+.hidden{display:none}
+.panel{background:#f7f5e8;padding:20px;border-radius:20px}
+#farmActions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{font-size:20px;margin:8px 0}
+</style></head><body>
+<div class="container">
+<h1><span class="float">🚜</span> Smart Farm Manager Challenge <span class="float">🐔</span></h1>
+
+<div id="intro" class="panel">
+<p>Answer the quiz to earn resources for your farm.</p>
+<button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<div id="quiz" class="hidden panel">
+<h2 id="progress"></h2>
+<h3 id="q"></h3>
+<div id="opts"></div>
+<p id="fb"></p>
+</div>
+
+<div id="farm" class="hidden panel">
+<h2>🌾 Farm Management</h2>
+<div class="stat">Day: <span id="d"></span>/10 | Score: <span id="sc"></span></div>
+<div class="stat">💰 $<span id="m"></span> | 🌱 <span id="s"></span> | 🌾 <span id="c"></span> | 🐔 <span id="ch"></span> | 🥚 <span id="e"></span></div>
+<div id="farmActions">
+<button onclick="buySeed()">🌱 Buy Seeds</button>
+<button onclick="plant()">🌿 Plant Seeds</button>
+<button onclick="harvest()">🌾 Harvest Crops</button>
+<button onclick="buyChicken()">🐔 Buy Chickens</button>
+<button onclick="collectEggs()">🥚 Collect Eggs</button>
+<button onclick="sellAll()">🛒 Sell Products</button>
+</div>
+<button onclick="nextDay()">➡️ Next Day</button>
+<p id="log"></p>
+</div>
+
+<div id="end" class="hidden panel"></div>
+</div>
+
+<script>
+const qs=[
+["A farmer has a limited budget of $100. Which investment is most likely to improve long-term farm productivity?",
+["Buy luxury equipment for the office.","Purchase quality seeds and irrigation equipment.","Spend all the money on advertising.","Keep the money without investing."],1,
+"Investing in production resources such as quality seeds and irrigation increases productivity and profitability over time."],
+
+["During a drought, water availability becomes very limited. What is the best resource management strategy?",
+["Water every field equally.","Continue watering as usual.","Stop irrigation completely.","Prioritize crops with the highest economic value and use efficient irrigation."],3,
+"Efficient allocation of scarce water resources maximizes production while minimizing waste."],
+
+["The market price of tomatoes suddenly increases by 40%. What is the best management decision?",
+["Increase tomato production while maintaining crop diversity.","Destroy the current crops.","Continue producing the same quantities of every crop.","Sell all farming equipment."],0,
+"Good managers adapt production to market demand without depending on only one crop."],
+
+["A poultry farm has enough chickens, but egg production is decreasing. What should the manager check first?",
+["The color of the chicken house.","The weather forecast.","Feed quality, clean water, and animal health.","Buy more tractors."],2,
+"Healthy animals with proper nutrition produce more efficiently."],
+
+["A smart farm uses sensors to monitor soil moisture. What is the main advantage of this technology?",
+["It makes vegetables grow instantly.","It helps farmers irrigate only when necessary, saving water and energy.","It eliminates the need for workers.","It guarantees higher prices in the market."],1,
+"Precision agriculture improves resource management by reducing unnecessary water and energy use."]
+];
+
+let qi=0,score=0,money=50,day=1,seeds=0,crops=0,chickens=0,eggs=0;
+function startQuiz(){intro.classList.add('hidden');quiz.classList.remove('hidden');show();}
+function show(){
+progress.textContent=`Question ${qi+1} of 5`;
+q.textContent=qs[qi][0]; opts.innerHTML=""; fb.innerHTML="";
+qs[qi][1].forEach((t,i)=>{let b=document.createElement('button');b.innerHTML=String.fromCharCode(65+i)+". "+t;b.onclick=()=>ans(i);opts.appendChild(b);});
+}
+function ans(i){
+opts.querySelectorAll('button').forEach(b=>b.disabled=true);
+if(i===qs[qi][2]){score+=20;money+=20;fb.innerHTML="✅ Correct!<br>"+qs[qi][3];}
+else{fb.innerHTML="❌ Correct answer: "+qs[qi][1][qs[qi][2]]+"<br>"+qs[qi][3];}
+setTimeout(()=>{qi++; qi<5?show():startFarm();},3000);
+}
+function startFarm(){quiz.classList.add('hidden');farm.classList.remove('hidden');seeds=5;chickens=2;update();}
+function update(){d.textContent=day;sc.textContent=score;m.textContent=money;s.textContent=seeds;c.textContent=crops;ch.textContent=chickens;e.textContent=eggs;}
+function buySeed(){if(money>=5){money-=5;seeds++;update();}}
+function plant(){if(seeds>0){seeds--;crops++;log.textContent="Seeds planted.";update();}}
+function harvest(){crops+=2;log.textContent="Harvest completed.";update();}
+function buyChicken(){if(money>=30){money-=30;chickens++;update();}}
+function collectEggs(){eggs+=chickens;update();}
+function sellAll(){let income=crops*10+eggs*3;money+=income;crops=0;eggs=0;log.textContent="Products sold for $"+income;update();}
+function nextDay(){day++; if(day>10){farm.classList.add('hidden');end.classList.remove('hidden');end.innerHTML="<h2>Game Over</h2><p>Final Score: "+score+"/100</p><p>Money: $"+money+"</p>";} update();}
+</script></body></html>
